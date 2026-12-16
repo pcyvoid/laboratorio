@@ -144,9 +144,9 @@ class Professor(Usuario):
 class Aluno(Usuario):
     """Classe abstrata: todo aluno é bolsista ou voluntário."""
 
-    def __init__(self, id_usuario, nome, senha_hash, curso=None):
+    def __init__(self, id_usuario, nome, senha_hash, curso):
         super().__init__(id_usuario, nome, senha_hash)
-        self.curso = curso  # passa pelo setter (validação)
+        self.curso = curso
 
     @property
     def curso(self):
@@ -154,10 +154,10 @@ class Aluno(Usuario):
 
     @curso.setter
     def curso(self, valor):
-        texto = (valor or "").strip()
-        if len(texto) > 100:
-            raise ValidacaoError("O curso deve ter no máximo 100 caracteres.")
-        self._curso = texto or None
+        if not valor or not valor.strip():
+            raise ValidacaoError("O curso é obrigatório.")
+
+        self._curso = valor.strip()
 
     def papel(self):
         return "Aluno"

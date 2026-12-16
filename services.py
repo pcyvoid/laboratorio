@@ -45,7 +45,7 @@ class LaboratorioService:
             for a in self._alunos.listar()
         ]
     
-    def cadastrar_aluno(self, id_aluno, nome, senha, curso=None, tipo="AlunoBolsista"):
+    def cadastrar_aluno(self, id_aluno, nome, senha, curso, tipo="AlunoBolsista"):
         classe = self._CLASSES_ALUNO.get(tipo)
         if classe is None:
             raise ValidacaoError("Tipo de aluno inválido.")
