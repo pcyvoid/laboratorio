@@ -82,7 +82,7 @@ Para executar o projeto localmente, é necessário possuir:
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
+git clone https://github.com/pcyvoid/laboratorio.git
 ```
 
 Entre na pasta do projeto:
