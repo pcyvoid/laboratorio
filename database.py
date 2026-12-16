@@ -5,7 +5,7 @@ import mysql.connector
 
 from seguranca import gerar_hash
 
-try:  # opcional: carrega o arquivo .env se python-dotenv estiver instalado
+try:  
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
@@ -86,7 +86,7 @@ class Database:
                     texto   VARCHAR(200) NOT NULL
                 ) ENGINE=InnoDB
             """)
-            # Migração: bancos criados antes desta versão não têm a coluna status.
+            
             cur.execute(
                 "SELECT COUNT(*) AS total FROM information_schema.COLUMNS "
                 "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = 'presencas' AND COLUMN_NAME = 'status'",

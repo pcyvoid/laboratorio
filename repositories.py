@@ -9,8 +9,7 @@ from models import (
     Presenca, Atividade, Aviso,
 )
 
-# "Ponteiros para função" em Python: o tipo gravado no banco escolhe qual
-# construtor chamar, sem if/elif.
+# "Ponteiros para função" em Python: o tipo gravado no banco escolhe qual construtor chamar, sem if/elif.
 _FABRICA_USUARIO = {
     "Professor": lambda l: Professor(l["idUsuario"], l["nomeUsuario"], l["senhaUsuario"]),
     "AlunoBolsista": lambda l: AlunoBolsista(l["idUsuario"], l["nomeUsuario"], l["senhaUsuario"], l["curso"]),
@@ -77,7 +76,6 @@ class RepositorioBase(ABC):
 
 
 class UsuarioRepositorio(RepositorioBase):
-    """Único lugar que sabe montar SQL de usuários."""
 
     _TABELA = "usuarios"
     _COLUNA_ID = "idUsuario"
@@ -102,13 +100,11 @@ class UsuarioRepositorio(RepositorioBase):
 
 
 class AlunoRepositorio(UsuarioRepositorio):
-    """Especialização que só enxerga alunos (bolsistas e voluntários)."""
 
     _FILTRO_FIXO = "tipoUsuario IN (" + ", ".join(f"'{t}'" for t in _TIPOS_ALUNO) + ")"
 
 
 class PresencaRepositorio(RepositorioBase):
-    """Único lugar que sabe montar SQL de presenças no laboratório."""
 
     _TABELA = "presencas"
     _COLUNA_ID = "idPresenca"
@@ -139,7 +135,6 @@ class PresencaRepositorio(RepositorioBase):
 
 
 class AtividadeRepositorio(RepositorioBase):
-    """Único lugar que sabe montar SQL do checklist de atividades."""
 
     _TABELA = "atividades"
     _COLUNA_ID = "idAtividade"
@@ -166,7 +161,6 @@ class AtividadeRepositorio(RepositorioBase):
         )
 
 class AvisoRepositorio(RepositorioBase):
-    """Único lugar que sabe montar SQL dos avisos do calendário."""
 
     _TABELA = "avisos"
     _COLUNA_ID = "idAviso"

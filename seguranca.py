@@ -1,4 +1,4 @@
-"""Funções de hash de senha (a única parte do sistema que conhece o algoritmo)."""
+"""Funções de hash de senha."""
 
 from werkzeug.security import check_password_hash, generate_password_hash
 

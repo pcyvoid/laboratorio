@@ -173,7 +173,7 @@ class Aluno(Usuario):
         """Cada tipo de aluno tem sua própria carga mínima."""
 
 class AlunoBolsista(Aluno):
-    CARGA_HORARIA_SEMANAL = 16  # valor ilustrativo, ajuste à regra do laboratório
+    CARGA_HORARIA_SEMANAL = 16  
 
     def tipo(self):
         return "AlunoBolsista"
@@ -185,7 +185,7 @@ class AlunoBolsista(Aluno):
         return "Bolsista"
 
 class AlunoVoluntario(Aluno):
-    CARGA_HORARIA_SEMANAL = 8  # valor ilustrativo, ajuste à regra do laboratório
+    CARGA_HORARIA_SEMANAL = 8  
 
     def tipo(self):
         return "AlunoVoluntario"
