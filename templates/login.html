@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Laboratório de Pesquisa</title>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100">
+    <div class="bg-white p-8 rounded shadow w-80">
+        <h1 class="text-xl font-bold mb-4">Login — Laboratório</h1>
+
+        {% if e %}
+        <p class="text-red-600 mb-3">Usuário ou senha inválidos.</p>
+        {% endif %}
+
+        <form action="/logar" method="POST" class="flex flex-col gap-3">
+            <label>ID</label>
+            <input type="text" name="id" required class="border p-2 rounded">
+
+            <label>Senha:</label>
+            <input type="password" name="senha" required class="border p-2 rounded">
+
+            <button type="submit" class="bg-blue-600 text-white rounded p-2 mt-2">Entrar</button>
+        </form>
+    </div>
+</body>
+</html>

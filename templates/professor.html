@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Painel do Professor</title>
+</head>
+<body class="p-6 bg-gray-50">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Painel do Professor</h1>
+        <a href="/logout" class="text-sm text-blue-600">Sair</a>
+    </div>
+
+    <div class="bg-white p-4 rounded shadow mb-6 max-w-md">
+        <h2 class="font-semibold mb-2">Adicionar novo aluno</h2>
+        <form action="/professor/aluno/adicionar" method="POST" class="flex flex-col gap-2">
+            <input type="text" name="id" placeholder="ID (matrícula)" required class="border p-2 rounded">
+            <input type="text" name="nome" placeholder="Nome completo" required class="border p-2 rounded">
+            <input type="text" name="curso" placeholder="Curso" required class="border p-2 rounded">
+                        <select name="tipo" class="border p-2 rounded">
+                <option value="AlunoBolsista">Bolsista (16 h)</option>
+                <option value="AlunoVoluntario">Voluntário (8 h)</option>
+            </select>
+            <input type="password" name="senha" placeholder="Senha" required class="border p-2 rounded">
+            <button type="submit" class="bg-green-600 text-white rounded p-2 mt-1">Adicionar</button>
+        </form>
+    </div>
+    {% macro lista_alunos(titulo, alunos) %}
+    <h2 class="text-xl font-semibold mb-3 mt-6">{{ titulo }}</h2>
+    <div class="grid gap-4">
+        {% for aluno in alunos %}
+        <div class="bg-white p-4 rounded shadow">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="font-semibold">{{ aluno.nome }} <span class="text-gray-500 text-sm">({{ aluno.id }})</span></p>
+                    {% if aluno.curso %}<p class="text-sm text-gray-600">{{ aluno.curso }}</p>{% endif %}
+                </div>
+                <div class="flex gap-2">
+                    <form action="/professor/presenca/{{ aluno.id }}" method="POST">
+                        <button type="submit" class="bg-blue-600 text-white text-sm px-2 py-1 rounded">Registrar presença agora</button>
+                    </form>
+                    <form action="/professor/aluno/remover/{{ aluno.id }}" method="POST"
+                          onsubmit="return confirm('Remover {{ aluno.nome }}?');">
+                        <button type="submit" class="bg-red-600 text-white text-sm px-2 py-1 rounded">Remover</button>
+                    </form>
+                </div>
+            </div>
+
+            <details class="mt-3">
+                <summary class="text-sm text-blue-700 cursor-pointer">
+                    Ver presenças ({{ aluno.presencas|length }}){% set pend = aluno.presencas|rejectattr('confirmada')|list|length %}{% if pend %} — <span class="text-amber-600">{{ pend }} pendente(s)</span>{% endif %}
+                </summary>
+                <ul class="mt-2 text-sm text-gray-700 list-disc list-inside">
+                    {% for p in aluno.presencas %}
+                    <li>{{ p.data }} às {{ p.hora }} —
+                        {% if p.confirmada %}
+                        <span class="text-green-600">Confirmada</span>
+                        {% else %}
+                        <span class="text-amber-600">Pendente</span>
+                        <form action="/professor/presenca/{{ p.id }}/confirmar" method="POST" class="inline">
+                            <button type="submit" class="bg-green-600 text-white text-xs px-2 py-0.5 rounded ml-1">Confirmar</button>
+                        </form>
+                        {% endif %}
+                    </li>
+                    {% else %}
+                    <li class="list-none text-gray-400">Nenhum registro ainda.</li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </div>
+        {% else %}
+        <p class="text-gray-500">Nenhum aluno cadastrado ainda.</p>
+        {% endfor %}
+    </div>
+    {% endmacro %}
+
+    {{ lista_alunos("Alunos bolsistas (16 h semanais)", bolsistas) }}
+    {{ lista_alunos("Alunos voluntários (8 h semanais)", voluntarios) }}
+
+    <div class="bg-white p-4 rounded shadow mt-6">
+    <h2 class="font-semibold mb-3">Checklist de atividades</h2>
+
+    <form action="/professor/atividade/adicionar" method="POST"
+          class="flex gap-2 mb-3">
+
+        <input type="text" name="descricao"
+               placeholder="Nova atividade" required
+               class="border p-2 rounded flex-1">
+
+        <button type="submit"
+                class="bg-green-600 text-white px-3 rounded">
+            Adicionar
+        </button>
+    </form>
+
+    <ul class="text-sm divide-y">
+        {% for a in atividades %}
+        <li class="py-2 flex items-center justify-between gap-2">
+
+            <form action="/professor/atividade/{{ a.id }}/concluir"
+              method="POST"
+              class="flex items-center gap-2">
+
+                <button type="submit" class="text-lg">
+                    {{ "✅" if a.concluida else "⬜" }}
+                </button>
+
+                <span class="{{ 'line-through text-gray-400' if a.concluida else '' }}">
+                    {{ a.descricao }}
+                </span>
+            </form>
+
+            <form action="/professor/atividade/{{ a.id }}/remover"
+                method="POST">
+                <button type="submit" class="text-red-600 text-xs">
+                    remover
+                </button>
+            </form>
+
+        </li>
+        {% else %}
+        <li class="text-gray-400 py-1">
+            Nenhuma atividade cadastrada ainda.
+        </li>
+        {% endfor %}
+    </ul>
+
+</div>
+
+    <div class="bg-white p-4 rounded shadow mt-6">
+        <h2 class="font-semibold mb-3">Calendário do laboratório</h2>
+        {{ calendario }}
+        <form action="/professor/aviso/adicionar" method="POST" class="flex flex-wrap gap-2 mt-4">
+            <input type="text" name="data" placeholder="dd/mm/aaaa" required
+               maxlength="10" inputmode="numeric"
+               pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}"
+               title="Digite a data no formato dd/mm/aaaa"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^(\d{2})(\d)/,'$1/$2').replace(/^(\d{2})\/(\d{2})(\d)/,'$1/$2/$3').slice(0,10)"
+               class="border p-2 rounded w-32">
+            <input type="text" name="texto" placeholder="Informação (ex.: Reunião às 14h)" required
+               maxlength="200" class="border p-2 rounded flex-1">
+            <button type="submit" class="bg-amber-500 text-white px-3 rounded">Adicionar aviso</button>
+        </form>
+    </div>
+</body>
+</html>

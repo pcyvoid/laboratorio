@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Painel do Aluno</title>
+</head>
+<body class="p-6 bg-gray-50">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Meu Painel</h1>
+        <a href="/logout" class="text-sm text-blue-600">Sair</a>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white p-4 rounded shadow">
+            <h2 class="font-semibold mb-3">Dias e horários no laboratório</h2>
+                        <form action="/aluno/presenca/solicitar" method="POST" class="flex gap-2 mb-3">
+                <input type="text" name="data" placeholder="dd/mm/aaaa" required
+                    maxlength="10" inputmode="numeric"
+                    pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}"
+                    title="Digite a data no formato dd/mm/aaaa (ex.: 10/12/2026)"
+                    oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^(\d{2})(\d)/,'$1/$2').replace(/^(\d{2})\/(\d{2})(\d)/,'$1/$2/$3').slice(0,10)"
+                    class="border p-2 rounded flex-1">
+                <input type="text" name="hora" placeholder="hh:mm" required
+                    maxlength="5" inputmode="numeric" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+                    title="Digite a hora no formato hh:mm (ex.: 08:30)"
+                    oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^(\d{2})(\d)/,'$1:$2').slice(0,5)"
+                    class="border p-2 rounded w-24 text-center">
+                <button type="submit" class="bg-blue-600 text-white px-3 rounded">Solicitar presença</button>
+            </form>
+            <p class="text-xs text-gray-500 mb-2">O professor precisa confirmar a presença depois.</p>
+            <ul class="text-sm text-gray-700 divide-y">
+                {% for p in presencas %}
+                <li class="py-1">{{ p.data }} às {{ p.hora }} —
+                    {% if p.confirmada %}
+                    <span class="text-green-600">Confirmada</span>
+                    {% else %}
+                    <span class="text-amber-600">Aguardando confirmação</span>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li class="text-gray-400 py-1">Nenhum registro de presença ainda.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="bg-white p-4 rounded shadow">
+            <h2 class="font-semibold mb-3">Checklist de atividades</h2>
+
+            <form action="/aluno/atividade/adicionar" method="POST" class="flex gap-2 mb-3">
+                <input type="text" name="descricao" placeholder="Nova atividade" required class="border p-2 rounded flex-1">
+                <button type="submit" class="bg-green-600 text-white px-3 rounded">Adicionar</button>
+            </form>
+
+            <ul class="text-sm divide-y">
+                {% for a in atividades %}
+                <li class="py-2 flex items-center justify-between gap-2">
+                    <form action="/aluno/atividade/{{ a.id }}/concluir" method="POST" class="flex items-center gap-2">
+                        <button type="submit" class="text-lg">
+                            {{ "✅" if a.concluida else "⬜" }}
+                        </button>
+                        <span class="{{ 'line-through text-gray-400' if a.concluida else '' }}">{{ a.descricao }}</span>
+                    </form>
+                    
+                    {% if a.minha %}
+                    <form action="/aluno/atividade/{{ a.id }}/remover" method="POST">
+                        <button type="submit" class="text-red-600 text-xs">
+                            remover
+                        </button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li class="text-gray-400 py-1">Nenhuma atividade cadastrada ainda.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+        <div class="bg-white p-4 rounded shadow mt-6">
+        <h2 class="font-semibold mb-3">Calendário do laboratório</h2>
+        {{ calendario }}
+    </div>
+</body>
+</html>
